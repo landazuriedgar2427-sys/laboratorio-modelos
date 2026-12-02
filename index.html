@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de modelos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1124; --panel: #171b38; --panel2: #1f2447; --linea: #2e3560;
+    --tx: #eef0ff; --suave: #a3a9d6;
+    --lima: #d4ff3f; --violeta: #6a59f5; --rosa: #ff5fa2;
+    --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+    --texto: "DM Sans", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; color: var(--tx); font: 400 16px/1.55 var(--texto);
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, #3a2fa8aa, transparent 60%),
+      radial-gradient(40rem 25rem at -10% 20%, #ff5fa233, transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .caja { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+  header { position: relative; padding: 64px 0 40px; overflow: hidden; }
+  .flota { position: absolute; font-size: 2.6rem; opacity: .9; animation: flotar 6s ease-in-out infinite; }
+  .flota:nth-child(1) { top: 28px; right: 12%; }
+  .flota:nth-child(2) { top: 120px; right: 4%; animation-delay: -2s; font-size: 3.4rem; }
+  .flota:nth-child(3) { top: 40px; right: 28%; animation-delay: -4s; font-size: 2rem; }
+  @keyframes flotar { 50% { transform: translateY(-14px) rotate(6deg); } }
+
+  .etiqueta { display: inline-block; padding: 4px 12px; border: 1px solid var(--lima); color: var(--lima); border-radius: 999px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font: 800 clamp(2.6rem, 9vw, 5rem)/.95 var(--display); letter-spacing: -.03em; margin: 18px 0 14px; max-width: 12ch; }
+  h1 em { font-style: normal; color: var(--lima); }
+  .lema { margin: 0 0 22px; color: var(--suave); font-size: 1.15rem; max-width: 34ch; }
+  .autores { display: flex; flex-wrap: wrap; gap: 8px; }
+  .autores span { background: var(--panel2); border: 1px solid var(--linea); padding: 6px 14px; border-radius: 999px; font-weight: 500; }
+  .autores span::before { content: "✦ "; color: var(--rosa); }
+
+  .pestanas { display: inline-flex; gap: 4px; padding: 5px; background: var(--panel); border: 1px solid var(--linea); border-radius: 999px; margin: 8px 0 20px; }
+  .pestanas button { padding: 10px 20px; border: 0; border-radius: 999px; background: none; color: var(--suave); font: 700 .95rem var(--texto); cursor: pointer; transition: .2s; }
+  .pestanas button[aria-selected="true"] { background: var(--lima); color: #121528; }
+
+  .tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: 28px; padding: 30px; margin-bottom: 40px; }
+  h2 { font: 800 1.9rem/1.1 var(--display); letter-spacing: -.02em; margin: 0 0 6px; }
+  .ayuda { color: var(--suave); margin: 0 0 22px; }
+
+  .modos { display: flex; gap: 8px; margin-bottom: 18px; }
+  .modos button { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--linea); background: none; color: var(--suave); font: 700 .9rem var(--texto); cursor: pointer; }
+  .modos button[aria-pressed="true"] { border-color: var(--violeta); background: var(--violeta); color: #fff; }
+
+  .zona { position: relative; display: block; text-align: center; padding: 42px 20px; border: 2px dashed var(--violeta); border-radius: 22px; background: var(--panel2); cursor: pointer; transition: .2s; }
+  .zona:hover, .zona.sobre { border-color: var(--lima); background: #262c56; }
+  .zona b { display: block; font: 800 1.2rem var(--display); }
+  .zona span { color: var(--suave); font-size: .92rem; }
+  .zona .icono { display: block; font-size: 2.4rem; margin-bottom: 6px; }
+  .zona input { position: absolute; opacity: 0; pointer-events: none; }
+  .zona:focus-within { outline: 3px solid var(--lima); outline-offset: 3px; }
+
+  video, #previa { display: block; width: 100%; max-height: 320px; object-fit: contain; border-radius: 18px; background: #000; margin-top: 18px; }
+  #video { margin-top: 0; }
+  .fila-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+  .btn { padding: 13px 24px; border: 0; border-radius: 999px; background: var(--lima); color: #121528; font: 700 1rem var(--texto); cursor: pointer; transition: transform .15s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.sec { background: none; color: var(--tx); border: 1px solid var(--linea); }
+  button:focus-visible { outline: 3px solid var(--lima); outline-offset: 3px; }
+
+  fieldset { border: 0; margin: 0 0 22px; padding: 0; }
+  legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; }
+  .chips input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chips span { display: block; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--linea); background: var(--panel2); color: var(--suave); font-weight: 500; transition: .15s; }
+  .chips input:hover + span { border-color: var(--violeta); color: var(--tx); }
+  .chips input:checked + span { background: var(--violeta); border-color: var(--violeta); color: #fff; font-weight: 700; }
+  .chips input:focus-visible + span { outline: 3px solid var(--lima); outline-offset: 2px; }
+
+  .resultado { margin-top: 26px; }
+  .resultado:empty { display: none; }
+  .veredicto { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .veredicto .emoji { font-size: 3.6rem; line-height: 1; }
+  .veredicto small { display: block; color: var(--suave); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
+  .veredicto strong { font: 800 2.2rem/1.05 var(--display); letter-spacing: -.02em; }
+  .fila { display: grid; grid-template-columns: 92px 1fr 58px; gap: 12px; align-items: center; margin: 8px 0; }
+  .barra { height: 14px; background: var(--panel2); border-radius: 999px; overflow: hidden; }
+  .barra i { display: block; width: 0; height: 100%; background: var(--violeta); border-radius: 999px; transition: width .7s cubic-bezier(.2,.8,.2,1); }
+  .gana .barra i { background: var(--lima); }
+  .fila b { text-align: right; font-variant-numeric: tabular-nums; }
+  .aviso { margin-top: 16px; padding: 12px 16px; border-left: 4px solid var(--rosa); background: #ff5fa21a; border-radius: 0 12px 12px 0; }
+  .estado { display: flex; align-items: center; gap: 12px; color: var(--suave); margin: 0; }
+  .estado.error { color: #ff9d8f; }
+  .giro { width: 20px; height: 20px; border: 3px solid var(--linea); border-top-color: var(--lima); border-radius: 50%; animation: girar .8s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+
+  footer { text-align: center; color: var(--suave); font-size: .85rem; padding-bottom: 40px; }
+
+  @media (max-width: 520px) {
+    .tarjeta { padding: 22px; }
+    .fila { grid-template-columns: 76px 1fr 54px; }
+    .pestanas button { padding: 10px 14px; font-size: .85rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="flota">🐶</span><span class="flota">🎓</span><span class="flota">🐱</span>
+  <div class="caja">
+    <span class="etiqueta">Machine learning en la web</span>
+    <h1>Laboratorio de <em>modelos</em></h1>
+    <p class="lema">No sabemos qué hicimos, pero funciona.</p>
+    <div class="autores"><span>Juan David Calderon</span><span>Edgar Landazuri</span></div>
+  </div>
+</header>
+
+<main class="caja">
+  <nav class="pestanas" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="perros">🐾 Perros y gatos</button>
+    <button role="tab" aria-selected="false" data-panel="estudiante">🎓 Adaptabilidad</button>
+  </nav>
+
+  <section class="tarjeta" id="perros">
+    <h2>¿Perro o gato?</h2>
+    <p class="ayuda">Sube una foto o usa la cámara. El modelo solo conoce dos animales, así que siempre elegirá uno de los dos.</p>
+
+    <div class="modos">
+      <button aria-pressed="true" data-modo="subir">Subir foto</button>
+      <button aria-pressed="false" data-modo="camara">Usar cámara</button>
+    </div>
+
+    <div id="modo-subir">
+      <label class="zona" id="zona">
+        <span class="icono">📸</span>
+        <b>Arrastra una foto o pulsa para elegirla</b>
+        <span>JPG o PNG, mejor si el animal se ve completo</span>
+        <input type="file" id="foto" accept="image/*">
+      </label>
+    </div>
+
+    <div id="modo-camara" hidden>
+      <video id="video" autoplay playsinline muted></video>
+      <div class="fila-botones">
+        <button class="btn sec" id="encender">Activar cámara</button>
+        <button class="btn" id="capturar">Tomar foto y analizar</button>
+      </div>
+    </div>
+
+    <img id="previa" alt="Foto analizada" hidden>
+    <div class="resultado" id="res-foto" aria-live="polite"></div>
+  </section>
+
+  <section class="tarjeta" id="estudiante" hidden>
+    <h2>Adaptabilidad a clases en línea</h2>
+    <p class="ayuda">Cuéntanos cómo es el estudiante y el modelo estimará qué tan bien se adapta.</p>
+    <form id="formulario"></form>
+    <div class="resultado" id="res-estudiante" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer>Hecho con Flask, ngrok y Google Colab</footer>
+
+<script>
+const SERVIDOR = "https://shorts-spiritual-subtype.ngrok-free.dev";
+const CABECERAS = { "ngrok-skip-browser-warning": "true" };
+const $ = id => document.getElementById(id);
+
+const estado = (caja, texto) => { caja.innerHTML = `<p class="estado"><span class="giro"></span>${texto}</p>`; };
+const fallo = (caja, texto = "No se pudo conectar con el servidor. Revisa que Colab siga activo y que el enlace sea el actual.") => {
+  caja.innerHTML = `<p class="estado error">⚠️ ${texto}</p>`;
+};
+const fila = (nombre, p, gana) => {
+  const pct = (p * 100).toFixed(1);
+  return `<div class="fila${gana ? " gana" : ""}"><span>${nombre}</span><div class="barra"><i data-w="${pct}"></i></div><b>${pct}%</b></div>`;
+};
+const animar = caja => setTimeout(() => caja.querySelectorAll("i").forEach(i => i.style.width = i.dataset.w + "%"), 40);
+
+document.querySelectorAll(".pestanas button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".pestanas button").forEach(x => x.setAttribute("aria-selected", x === b));
+  ["perros", "estudiante"].forEach(id => $(id).hidden = id !== b.dataset.panel);
+  apagarCamara();
+}));
+
+document.querySelectorAll(".modos button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".modos button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("modo-subir").hidden = b.dataset.modo !== "subir";
+  $("modo-camara").hidden = b.dataset.modo !== "camara";
+  if (b.dataset.modo === "subir") apagarCamara();
+}));
+
+let camara = null;
+async function encenderCamara() {
+  try {
+    camara = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    $("video").srcObject = camara;
+  } catch {
+    fallo($("res-foto"), "No se pudo abrir la cámara. Da permiso en el navegador o sube una foto.");
+  }
+}
+function apagarCamara() {
+  if (camara) camara.getTracks().forEach(t => t.stop());
+  camara = null;
+  $("video").srcObject = null;
+}
+$("encender").addEventListener("click", encenderCamara);
+$("capturar").addEventListener("click", () => {
+  if (!camara) return;
+  const v = $("video"), c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0);
+  c.toBlob(img => enviarImagen(img), "image/jpeg", 0.9);
+});
+
+const zona = $("zona");
+$("foto").addEventListener("change", e => e.target.files[0] && enviarImagen(e.target.files[0]));
+zona.addEventListener("dragover", e => { e.preventDefault(); zona.classList.add("sobre"); });
+zona.addEventListener("dragleave", () => zona.classList.remove("sobre"));
+zona.addEventListener("drop", e => {
+  e.preventDefault();
+  zona.classList.remove("sobre");
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith("image/")) enviarImagen(f);
+});
+
+async function enviarImagen(img) {
+  const caja = $("res-foto");
+  $("previa").src = URL.createObjectURL(img);
+  $("previa").hidden = false;
+  estado(caja, "Analizando la foto…");
+
+  const datos = new FormData();
+  datos.append("imagen", img, "foto.jpg");
+  try {
+    const r = await fetch(SERVIDOR + "/api/perros-gatos", { method: "POST", body: datos, headers: CABECERAS });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    const perro = d.etiqueta === "perro";
+    caja.innerHTML = `
+      <div class="veredicto">
+        <span class="emoji">${perro ? "🐶" : "🐱"}</span>
+        <div><small>El modelo cree que es</small><strong>${perro ? "Un perro" : "Un gato"}</strong></div>
+      </div>
+      ${fila("Perro", d.prob_perro, perro)}${fila("Gato", d.prob_gato, !perro)}
+      ${d.confianza < 0.7 ? `<p class="aviso">🤔 El modelo duda. Prueba con una foto más clara y sin filtros.</p>` : ""}`;
+    animar(caja);
+  } catch {
+    fallo(caja);
+  }
+}
+
+const SI_NO = [["Yes", "Sí"], ["No", "No"]];
+const PREGUNTAS = [
+  ["Gender", "Género", [["Boy", "Niño / hombre"], ["Girl", "Niña / mujer"]]],
+  ["Age", "Rango de edad", [["1-5", "1 a 5"], ["6-10", "6 a 10"], ["11-15", "11 a 15"], ["16-20", "16 a 20"], ["21-25", "21 a 25"], ["26-30", "26 a 30"]]],
+  ["Education Level", "Nivel educativo", [["School", "Escuela"], ["College", "Colegio"], ["University", "Universidad"]]],
+  ["Institution Type", "Tipo de institución", [["Government", "Pública"], ["Non Government", "Privada"]]],
+  ["IT Student", "¿Estudia informática?", SI_NO],
+  ["Location", "¿Vive en la ciudad?", SI_NO],
+  ["Load-shedding", "Cortes de electricidad", [["Low", "Pocos"], ["High", "Muchos"]]],
+  ["Financial Condition", "Situación económica", [["Poor", "Baja"], ["Mid", "Media"], ["Rich", "Alta"]]],
+  ["Internet Type", "Tipo de internet", [["Wifi", "Wi-Fi"], ["Mobile Data", "Datos móviles"]]],
+  ["Network Type", "Tipo de red", [["2G", "2G"], ["3G", "3G"], ["4G", "4G"]]],
+  ["Class Duration", "Horas de clase al día", [["0", "Ninguna"], ["1-3", "1 a 3 h"], ["3-6", "3 a 6 h"]]],
+  ["Self Lms", "¿Su institución tiene plataforma virtual?", SI_NO],
+  ["Device", "Dispositivo principal", [["Computer", "Computadora"], ["Tab", "Tableta"], ["Mobile", "Celular"]]]
+];
+
+const formulario = $("formulario");
+formulario.innerHTML = PREGUNTAS.map(([id, texto, opciones]) => `
+  <fieldset><legend>${texto}</legend><div class="chips">
+    ${opciones.map(([valor, nombre], i) =>
+      `<label><input type="radio" name="${id}" value="${valor}"${i === 0 ? " checked" : ""}><span>${nombre}</span></label>`).join("")}
+  </div></fieldset>`).join("") + `<button class="btn" type="submit">Evaluar adaptabilidad</button>`;
+
+const NIVELES = { High: ["Alta", "🚀"], Moderate: ["Moderada", "🙂"], Low: ["Baja", "🐢"] };
+
+formulario.addEventListener("submit", async e => {
+  e.preventDefault();
+  const caja = $("res-estudiante");
+  estado(caja, "Evaluando respuestas…");
+  try {
+    const r = await fetch(SERVIDOR + "/api/adaptabilidad", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...CABECERAS },
+      body: JSON.stringify(Object.fromEntries(new FormData(formulario)))
+    });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    const [nombre, emoji] = NIVELES[d.nivel] || [d.nivel, "🎓"];
+    caja.innerHTML = `
+      <div class="veredicto">
+        <span class="emoji">${emoji}</span>
+        <div><small>Adaptabilidad estimada</small><strong>${nombre}</strong></div>
+      </div>
+      ${d.probabilidades.map(p => fila((NIVELES[p.nivel] || [p.nivel])[0], p.prob, p.nivel === d.nivel)).join("")}`;
+    animar(caja);
+    caja.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch {
+    fallo(caja);
+  }
+});
+</script>
+</body>
+</html>
